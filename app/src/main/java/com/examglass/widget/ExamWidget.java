@@ -12,7 +12,7 @@ import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 public class ExamWidget extends AppWidgetProvider {
-    static final String REFRESH="com.examglass.discipline.REFRESH";
+    static final String REFRESH="com.examglass.discipline.live.REFRESH";
     static PendingIntent alarmIntent(Context c) { return PendingIntent.getBroadcast(c,10,new Intent(c,ExamWidget.class).setAction(REFRESH),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE); }
     @Override public void onUpdate(Context c,AppWidgetManager manager,int[] ids) { refresh(c); }
     @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle options) { refresh(c); }
@@ -29,28 +29,20 @@ public class ExamWidget extends AppWidgetProvider {
         if(ids.length==0) return;
         Countdown exam=ExamSettings.load(c);
         long now=System.currentTimeMillis(), remaining=exam.remaining(now);
-        String phase=exam.phase(now);
+
         for(int id:ids) {
             RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_exam);
             v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
             v.setProgressBar(R.id.progress,1000,exam.progress(now),false);
             v.setTextViewText(R.id.date,exam.format("dd MMM  ·  h:mm a").toUpperCase(java.util.Locale.ENGLISH)+" IST");
-            if("FINAL".equals(phase)) {
-                v.setViewVisibility(R.id.days,View.GONE); v.setViewVisibility(R.id.clock,View.VISIBLE);
-                v.setTextViewText(R.id.heading,"THE FINAL COUNTDOWN");
-                v.setTextViewText(R.id.unit,"HOURS : MIN : SEC");
-                v.setChronometerCountDown(R.id.clock,true);
-                v.setChronometer(R.id.clock,SystemClock.elapsedRealtime()+remaining,exam.clockFormat(now),true);
-            } else {
-                v.setViewVisibility(R.id.days,View.VISIBLE); v.setViewVisibility(R.id.clock,View.GONE);
-                v.setChronometer(R.id.clock,SystemClock.elapsedRealtime(),null,false);
-                if("DONE".equals(phase)) {
-                    v.setTextViewText(R.id.heading,"BOARD EXAM "+exam.format("yyyy")); v.setTextViewText(R.id.days,"All the best!");
-                    v.setTextViewText(R.id.unit,"YOU'VE GOT THIS");
-                } else {
-                    v.setTextViewText(R.id.heading,"BOARD EXAM "+exam.format("yyyy")); v.setTextViewText(R.id.days,Long.toString(exam.days(now)));
-                    v.setTextViewText(R.id.unit,"DAYS LEFT");
-                }
+            v.setTextViewText(R.id.heading,remaining==0?"ALL THE BEST!":"BOARD EXAM "+exam.format("yyyy"));
+            v.setTextViewText(R.id.days,Long.toString(exam.days(now)));
+            v.setViewVisibility(R.id.clock,View.VISIBLE);
+            v.setChronometerCountDown(R.id.clock,true);
+            if(remaining==0){
+                v.setChronometer(R.id.clock,SystemClock.elapsedRealtime(),"00:%s",false);
+            }else{
+                v.setChronometer(R.id.clock,SystemClock.elapsedRealtime()+exam.clockMillis(now),exam.clockFormat(now),true);
             }
             m.updateAppWidget(id,v);
         }

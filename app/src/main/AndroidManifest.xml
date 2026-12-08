@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <application android:allowBackup="false" android:label="ExamGlass Discipline" android:icon="@drawable/ic_examglass" android:theme="@style/AppTheme" android:supportsRtl="true">
+    <application android:allowBackup="false" android:label="ExamGlass Live" android:icon="@drawable/ic_examglass" android:theme="@style/AppTheme" android:supportsRtl="true">
         <activity android:name="com.examglass.widget.MainActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>

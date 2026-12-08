@@ -15,16 +15,18 @@ final class Countdown {
     static long target(int year,int month,int day,int hour,int minute){return ZonedDateTime.of(year,month,day,hour,minute,0,0,ZONE).toInstant().toEpochMilli();}
     String format(String pattern){return local(end).format(DateTimeFormatter.ofPattern(pattern,Locale.ENGLISH));}
     long remaining(long now) { return Math.max(0,end-now); }
-    long days(long now) { long r=remaining(now); return (r+DAY-1)/DAY; }
-    String phase(long now) { long r=remaining(now); return r==0?"DONE":r<=DAY?"FINAL":"DAYS"; }
-    String clockFormat(long now) { long r=remaining(now); return r<HOUR?"00:%s":r<10*HOUR?"0%s":"%s"; }
-    long next(long now) {
-        long r=remaining(now);
-        if(r==0) return -1;
-        if(r>DAY) return end-(days(now)-1)*DAY;
-        if(r>=10*HOUR) return end-10*HOUR+1000;
-        if(r>=HOUR) return end-HOUR+1000;
-        return end;
+    long seconds(long now){return (remaining(now)+999)/1000;}
+    long days(long now){return seconds(now)/86400;}
+    long clockSeconds(long now){return seconds(now)%86400;}
+    long clockMillis(long now){return Math.max(0,remaining(now)-days(now)*DAY);}
+    String clockFormat(long now){long h=clockSeconds(now)/3600;return h==0?"00:%s":h<10?"0%s":"%s";}
+    long next(long now){
+        if(remaining(now)==0)return -1;
+        long day=days(now),sec=clockSeconds(now);
+        if(sec==0&&day>0)return end-day*DAY+1000;
+        if(sec>=36000)return end-day*DAY-36000*1000L+1000;
+        if(sec>=3600)return end-day*DAY-3600*1000L+1000;
+        return end-day*DAY;
     }
     int progress(long now) { if(end<=start)return now>=end?1000:0; return (int)Math.max(0,Math.min(1000,1000.0*(now-start)/(end-start))); }
 }
