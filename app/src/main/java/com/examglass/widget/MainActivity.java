@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
         loadDraft(saved==null?ExamSettings.load(this).end:saved.getLong("draft",ExamSettings.load(this).end));
         ScrollView scroll=new ScrollView(this);
         LinearLayout layout=new LinearLayout(this); layout.setOrientation(LinearLayout.VERTICAL);layout.setPadding(dp(24),dp(50),dp(24),dp(24)); layout.setGravity(Gravity.CENTER_HORIZONTAL); scroll.addView(layout);
-        layout.addView(label("ExamGlass",34));layout.addView(label("Set your exam countdown",20));
+        layout.addView(label("ExamGlass Discipline",30));layout.addView(label("Set your exam countdown",20));
         status=label("",16);layout.addView(status);
         layout.addView(label("Exam date",15));
         dateButton=new Button(this);layout.addView(dateButton);

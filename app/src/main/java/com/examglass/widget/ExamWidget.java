@@ -12,7 +12,7 @@ import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 public class ExamWidget extends AppWidgetProvider {
-    static final String REFRESH="com.examglass.widget.REFRESH";
+    static final String REFRESH="com.examglass.discipline.REFRESH";
     static PendingIntent alarmIntent(Context c) { return PendingIntent.getBroadcast(c,10,new Intent(c,ExamWidget.class).setAction(REFRESH),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE); }
     @Override public void onUpdate(Context c,AppWidgetManager manager,int[] ids) { refresh(c); }
     @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle options) { refresh(c); }

@@ -1,4 +1,4 @@
-name: Build ExamGlass APK
+name: Build ExamGlass Discipline APK
 on: [workflow_dispatch, push]
 permissions:
   contents: read
@@ -34,7 +34,9 @@ jobs:
           java -cp /tmp/examglass-tests com.examglass.widget.CountdownTest
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
+      - name: Name standalone APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk ExamGlass-Discipline.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: ExamGlass-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ExamGlass-Discipline-APK
+          path: ExamGlass-Discipline.apk
