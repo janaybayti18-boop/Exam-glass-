@@ -1,0 +1,28 @@
+name: Build ExamGlass APK
+on: [workflow_dispatch, push]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Test countdown logic
+        run: |
+          javac -d /tmp/examglass-tests app/src/main/java/com/examglass/widget/Countdown.java tests/CountdownTest.java
+          java -cp /tmp/examglass-tests com.examglass.widget.CountdownTest
+      - name: Build debug APK
+        run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ExamGlass-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
