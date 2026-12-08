@@ -1,5 +1,5 @@
-# ExamGlass
+# ExamGlass v1.1
 
-Private Android home-screen widget for the first board exam on 23 February 2027 at 10:00 AM IST. Shows days remaining, then a live countdown during the final 24 hours. Translucent glass-inspired design, no ads or Internet permission.
+Native Android countdown widget. Tap the widget or open ExamGlass to select an exam date and start time (IST), then save to update all widgets. Original default: 23 February 2027 at 10 AM IST. The date is saved on the device. Final 24 hours show a live countdown. No ads or Internet permission.
 
-Build with GitHub Actions using the included workflow. Download the ExamGlass-APK artifact, extract it, and install the debug APK. Open ExamGlass and enable precise countdown switches; add the widget from the app or the launcher. ColorOS launcher and alarm behavior must be tested on the phone. Actual wallpaper refraction is not implemented.
+Build using GitHub Actions. Download the ExamGlass-APK artifact, extract, and install the debug APK. Debug signatures can differ between builds, requiring uninstalling the older version first. Exact alarm access is recommended. ColorOS timing behavior requires device testing. Glass styling is simulated translucency, not wallpaper refraction.
