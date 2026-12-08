@@ -19,7 +19,7 @@ public class MainActivity extends Activity {
     private Button dateButton,timeButton;
     private int year,month,day,hour,minute;
     private int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
-    private TextView label(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.parseColor("#E2EFFF"));t.setPadding(0,dp(8),0,dp(8));return t;}
+    private TextView label(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.parseColor("#E5E5E5"));t.setPadding(0,dp(8),0,dp(8));return t;}
     private void loadDraft(long target){ZonedDateTime z=Countdown.local(target);year=z.getYear();month=z.getMonthValue();day=z.getDayOfMonth();hour=z.getHour();minute=z.getMinute();}
     private long draft(){return Countdown.target(year,month,day,hour,minute);}
     private void showDraft(){Countdown c=new Countdown(draft(),0);dateButton.setText(c.format("EEEE, dd MMMM yyyy"));timeButton.setText(c.format("h:mm a")+" IST");}
