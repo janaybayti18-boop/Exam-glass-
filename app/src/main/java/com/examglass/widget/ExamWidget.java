@@ -12,7 +12,7 @@ import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 public class ExamWidget extends AppWidgetProvider {
-    static final String REFRESH="com.examglass.discipline.live.REFRESH";
+    static final String REFRESH="com.examglass.discipline.premium.REFRESH";
     static PendingIntent alarmIntent(Context c) { return PendingIntent.getBroadcast(c,10,new Intent(c,ExamWidget.class).setAction(REFRESH),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE); }
     @Override public void onUpdate(Context c,AppWidgetManager manager,int[] ids) { refresh(c); }
     @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle options) { refresh(c); }
@@ -41,6 +41,7 @@ public class ExamWidget extends AppWidgetProvider {
             v.setChronometerCountDown(R.id.clock,true);
             if(remaining==0){
                 v.setChronometer(R.id.clock,SystemClock.elapsedRealtime(),"00:%s",false);
+                v.setTextViewText(R.id.clock,"00:00:00");
             }else{
                 v.setChronometer(R.id.clock,SystemClock.elapsedRealtime()+exam.clockMillis(now),exam.clockFormat(now),true);
             }
