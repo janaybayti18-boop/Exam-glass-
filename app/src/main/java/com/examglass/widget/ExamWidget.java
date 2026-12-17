@@ -11,29 +11,46 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 public class ExamWidget extends AppWidgetProvider {
     static final String REFRESH="com.examglass.widget.REFRESH";
     static PendingIntent alarmIntent(Context c) { return PendingIntent.getBroadcast(c,10,new Intent(c,ExamWidget.class).setAction(REFRESH),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE); }
-    @Override public void onUpdate(Context c,AppWidgetManager manager,int[] ids) { refresh(c); }
-    @Override public void onAppWidgetOptionsChanged(Context c,AppWidgetManager m,int id,Bundle options) { refresh(c); }
-    @Override public void onEnabled(Context c) { refresh(c); }
-    @Override public void onDisabled(Context c) { ((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(alarmIntent(c)); }
+    private static final ExecutorService WORKER=Executors.newSingleThreadExecutor();
+    static void refreshAsync(Context context) {
+        Context app=context.getApplicationContext();
+        WORKER.execute(()->refresh(app));
+    }
+    @Override public void onDisabled(Context c) {
+        WallpaperTheme.stopWatching();
+        ((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(alarmIntent(c));
+    }
     @Override public void onReceive(Context c,Intent i) {
         super.onReceive(c,i);
         String a=i.getAction();
-        if(REFRESH.equals(a)||Intent.ACTION_BOOT_COMPLETED.equals(a)||Intent.ACTION_TIME_CHANGED.equals(a)||Intent.ACTION_TIMEZONE_CHANGED.equals(a)||Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)||"android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(a)) refresh(c);
+        if(REFRESH.equals(a)||Intent.ACTION_BOOT_COMPLETED.equals(a)||Intent.ACTION_TIME_CHANGED.equals(a)||
+                Intent.ACTION_TIMEZONE_CHANGED.equals(a)||Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)||
+                AppWidgetManager.ACTION_APPWIDGET_UPDATE.equals(a)||AppWidgetManager.ACTION_APPWIDGET_ENABLED.equals(a)||
+                AppWidgetManager.ACTION_APPWIDGET_OPTIONS_CHANGED.equals(a)||AppWidgetManager.ACTION_APPWIDGET_RESTORED.equals(a)||
+                "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(a)) {
+            Context app=c.getApplicationContext();
+            PendingResult pending=goAsync();
+            WORKER.execute(()->{try{refresh(app);}finally{if(pending!=null)pending.finish();}});
+        }
     }
     static void refresh(Context c) {
         AppWidgetManager m=AppWidgetManager.getInstance(c);
         int[] ids=m.getAppWidgetIds(new ComponentName(c,ExamWidget.class));
-        if(ids.length==0) return;
+        if(ids.length==0) { WallpaperTheme.stopWatching(); return; }
+        WallpaperTheme.watch(c);
+        AdaptivePalette palette=WallpaperTheme.palette(c);
         Countdown exam=ExamSettings.load(c);
         long now=System.currentTimeMillis(), remaining=exam.remaining(now);
         String phase=exam.phase(now);
         for(int id:ids) {
             RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_exam);
             v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
-            v.setProgressBar(R.id.progress,1000,exam.progress(now),false);
+            WallpaperTheme.apply(c,v,m.getAppWidgetOptions(id),palette,exam.progress(now));
             v.setTextViewText(R.id.date,exam.format("dd MMM  ·  h:mm a").toUpperCase(java.util.Locale.ENGLISH)+" IST");
             if("FINAL".equals(phase)) {
                 v.setViewVisibility(R.id.days,View.GONE); v.setViewVisibility(R.id.clock,View.VISIBLE);

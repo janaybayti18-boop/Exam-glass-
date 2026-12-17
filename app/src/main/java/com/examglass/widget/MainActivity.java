@@ -38,9 +38,9 @@ public class MainActivity extends Activity {
         timeButton=new Button(this);layout.addView(timeButton);
         timeButton.setOnClickListener(v->new TimePickerDialog(this,(picker,h,m)->{hour=h;minute=m;showDraft();},hour,minute,false).show());
         Button save=new Button(this);save.setText("Save exam date & time");layout.addView(save);
-        save.setOnClickListener(v->{long end=draft();if(end<=System.currentTimeMillis()){Toast.makeText(this,"Please select an exam in the future.",Toast.LENGTH_LONG).show();return;}ExamSettings.save(this,end);ExamWidget.refresh(this);showStatus();Toast.makeText(this,"Countdown updated",Toast.LENGTH_SHORT).show();});
+        save.setOnClickListener(v->{long end=draft();if(end<=System.currentTimeMillis()){Toast.makeText(this,"Please select an exam in the future.",Toast.LENGTH_LONG).show();return;}ExamSettings.save(this,end);ExamWidget.refreshAsync(this);showStatus();Toast.makeText(this,"Countdown updated",Toast.LENGTH_SHORT).show();});
         Button reset=new Button(this);reset.setText("Use original board exam date");layout.addView(reset);reset.setOnClickListener(v->{loadDraft(Countdown.END);showDraft();});
-        layout.addView(label("The widget automatically switches from days to a live timer in the final 24 hours.",15));
+        layout.addView(label("The widget automatically switches from days to a live timer in the final 24 hours. Its glass and text adapt to the home-screen wallpaper colors.",15));
         Button add=new Button(this);add.setText("Add home-screen widget");layout.addView(add);add.setOnClickListener(v->{
             AppWidgetManager m=AppWidgetManager.getInstance(this);
             if(m.isRequestPinAppWidgetSupported()) m.requestPinAppWidget(new ComponentName(this,ExamWidget.class),null,null);
@@ -55,5 +55,5 @@ public class MainActivity extends Activity {
         setContentView(scroll);showDraft();showStatus();
     }
     @Override protected void onSaveInstanceState(Bundle out){out.putLong("draft",draft());super.onSaveInstanceState(out);}
-    @Override protected void onResume(){super.onResume();if(status!=null)showStatus();ExamWidget.refresh(this);}
+    @Override protected void onResume(){super.onResume();if(status!=null)showStatus();ExamWidget.refreshAsync(this);}
 }
