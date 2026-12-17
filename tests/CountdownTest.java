@@ -1,19 +1,27 @@
 package com.examglass.widget;
+import java.time.ZoneId;
 public class CountdownTest {
     static void check(boolean b){if(!b)throw new AssertionError();}
     public static void main(String[] args){
-        long e=Countdown.END,d=Countdown.DAY,h=Countdown.HOUR;
-        Countdown original=new Countdown(e,Countdown.START);
-        check(original.days(java.time.ZonedDateTime.parse("2026-12-08T22:32:00+05:30[Asia/Kolkata]").toInstant().toEpochMilli())==77);
-        check(original.days(e-d-1)==2);check(original.phase(e-d-1).equals("DAYS"));
-        check(original.next(e-d-1)==e-d);check(original.phase(e-d).equals("FINAL"));
-        check(original.clockFormat(e-9*h).equals("0%s"));check(original.clockFormat(e-h+1000).equals("00:%s"));
-        check(original.phase(e).equals("DONE"));check(original.next(e)==-1);check(original.progress(e)==1000);
-        long custom=Countdown.target(2028,3,15,14,30);
-        Countdown c=new Countdown(custom,custom-5*d);
-        check(c.format("dd MMM yyyy h:mm a").equals("15 Mar 2028 2:30 PM"));
-        check(c.days(custom-2*d)==2);check(c.phase(custom-d).equals("FINAL"));check(c.remaining(custom-10_000)==10_000);
-        check(c.next(custom-2*d)==custom-d);check(c.progress(custom-5*d)==0);check(c.progress(custom)==1000);check(c.phase(custom).equals("DONE"));
-        System.out.println("Default and custom countdown logic: all tests passed.");
+        long e=Countdown.target(2028,3,15,14,30,ZoneId.of("Asia/Kolkata")),d=Countdown.DAY,h=Countdown.HOUR;
+        Countdown c=new Countdown(e,e-5*d);
+        Countdown unset=new Countdown(0,0);
+        check(!unset.configured());check(unset.remaining(e)==0);check(unset.next(Countdown.DAYS_AND_TIME,e)==-1);
+        check(c.configured());check(c.days(e-d-1)==2);check(c.fullDays(e-d-1)==1);
+        check(c.next(Countdown.DAYS_ONLY,e-d-1)==e-d);
+        check(c.days(e-d)==1);check(c.fullDays(e-d)==1);check(c.clockRemaining(Countdown.DAYS_AND_TIME,e-d)==0);
+        check(c.next(Countdown.DAYS_AND_TIME,e-d)==e-d+1);
+        check(c.fullDays(e-d+1)==0);check(c.clockRemaining(Countdown.DAYS_AND_TIME,e-d+1)==d-1);
+        check(c.clockRemaining(Countdown.DAYS_AND_TIME,e-2*d-5*h)==5*h);
+        check(c.clockRemaining(Countdown.TOTAL_HOURS,e-2*d-5*h)==2*d+5*h);
+        check(Countdown.clockFormat(9*h).equals("0%s"));check(Countdown.clockFormat(h-1000).equals("00:%s"));
+        check(c.next(Countdown.TOTAL_HOURS,e-12*h)==e-10*h+1);
+        check(c.next(Countdown.DAYS_AND_TIME,e-2*d-12*h)==e-2*d-10*h+1);
+        check(c.next(Countdown.DAYS_AND_TIME,e-2*d-1000)==e-2*d+1);
+        check(c.progress(e-5*d)==0);check(c.progress(e)==1000);
+        check(c.next(Countdown.DAYS_ONLY,e)==-1);check(c.next(Countdown.TOTAL_HOURS,e)==-1);
+        check(WidgetSize.of(100,85)==WidgetSize.COMPACT);check(WidgetSize.of(300,90)==WidgetSize.COMPACT);
+        check(WidgetSize.of(250,135)==WidgetSize.REGULAR);check(WidgetSize.of(330,180)==WidgetSize.LARGE);
+        System.out.println("User-selected countdown modes, day boundaries and responsive sizes: all tests passed.");
     }
 }

@@ -22,8 +22,8 @@ final class WallpaperTheme {
 
     static AdaptivePalette palette(Context context) {
         if(Build.VERSION.SDK_INT>=27) {
-            Integer seed=Api27.seed(context);
-            if(seed!=null) return AdaptivePalette.from(seed);
+            AdaptivePalette palette=Api27.colors(context);
+            if(palette!=null) return palette;
         }
         if(Build.VERSION.SDK_INT>=31) {
             try { return AdaptivePalette.from(context.getColor(android.R.color.system_accent1_500)); }
@@ -44,11 +44,15 @@ final class WallpaperTheme {
     private static final class Api27 {
         private static WallpaperManager manager;
         private static WallpaperManager.OnColorsChangedListener listener;
-        static Integer seed(Context context) {
+        static AdaptivePalette colors(Context context) {
             try {
-                WallpaperColors colors=WallpaperManager.getInstance(context)
-                        .getWallpaperColors(WallpaperManager.FLAG_SYSTEM);
-                if(colors!=null && colors.getPrimaryColor()!=null) return colors.getPrimaryColor().toArgb();
+                WallpaperColors colors=WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM);
+                if(colors!=null && colors.getPrimaryColor()!=null) {
+                    int p=colors.getPrimaryColor().toArgb();
+                    int s=colors.getSecondaryColor()==null?p:colors.getSecondaryColor().toArgb();
+                    int t=colors.getTertiaryColor()==null?p:colors.getTertiaryColor().toArgb();
+                    return AdaptivePalette.from(p,s,t);
+                }
             } catch(RuntimeException ignored) { }
             return null;
         }
@@ -72,8 +76,8 @@ final class WallpaperTheme {
     }
 
     static void apply(Context c,RemoteViews views,Bundle options,AdaptivePalette p,int progress) {
-        int widthDp=Math.max(230,options==null?250:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250));
-        int heightDp=Math.max(110,options==null?115:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,115));
+        int widthDp=Math.max(100,options==null?250:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250));
+        int heightDp=Math.max(85,options==null?135:options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,135));
         // Bound bitmap memory; render with the requested widget proportions.
         float scale=Math.min(2f,Math.min(600f/widthDp,400f/heightDp));
         int width=Math.max(1,Math.round(widthDp*scale)),height=Math.max(1,Math.round(heightDp*scale));
@@ -94,13 +98,13 @@ final class WallpaperTheme {
         float radius=Math.min(24*scale,Math.min(w,h)/2f);
         float inset=Math.max(0.5f,scale/2f);
         RectF rect=new RectF(inset,inset,w-inset,h-inset);
-        paint.setShader(new LinearGradient(0,0,0,h,
-                AdaptivePalette.translucent(p.top),AdaptivePalette.translucent(p.bottom),Shader.TileMode.CLAMP));
+        paint.setShader(new LinearGradient(0,0,w,h,
+                p.translucent(p.top),p.translucent(p.bottom),Shader.TileMode.CLAMP));
         canvas.drawRoundRect(rect,radius,radius,paint);
         paint.setShader(null);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(Math.max(1,scale));
-        paint.setColor(p.border);
+        paint.setColor((194<<24)|(p.border&0xffffff));
         canvas.drawRoundRect(rect,radius,radius,paint);
         return b;
     }
@@ -110,7 +114,7 @@ final class WallpaperTheme {
         Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         Canvas canvas=new Canvas(b);
         Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(p.track);
+        paint.setColor((148<<24)|(p.track&0xffffff));
         canvas.drawRoundRect(new RectF(0,0,w,h),3,3,paint);
         int filled=Math.max(0,Math.min(w,Math.round(w*value/1000f)));
         if(filled>0) {

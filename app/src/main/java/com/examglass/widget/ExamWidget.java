@@ -41,37 +41,58 @@ public class ExamWidget extends AppWidgetProvider {
     static void refresh(Context c) {
         AppWidgetManager m=AppWidgetManager.getInstance(c);
         int[] ids=m.getAppWidgetIds(new ComponentName(c,ExamWidget.class));
-        if(ids.length==0) { WallpaperTheme.stopWatching(); return; }
+        if(ids.length==0){WallpaperTheme.stopWatching();return;}
         WallpaperTheme.watch(c);
         AdaptivePalette palette=WallpaperTheme.palette(c);
-        Countdown exam=ExamSettings.load(c);
-        long now=System.currentTimeMillis(), remaining=exam.remaining(now);
-        String phase=exam.phase(now);
+        ExamSettings settings=ExamSettings.load(c);
+        Countdown exam=settings.countdown;
+        long now=System.currentTimeMillis(),remaining=exam.remaining(now);
+        int mode=settings.mode;
         for(int id:ids) {
-            RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_exam);
+            Bundle options=m.getAppWidgetOptions(id);
+            int width=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250);
+            int height=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,135);
+            int size=WidgetSize.of(width,height);
+            int layout=size==WidgetSize.COMPACT?R.layout.widget_exam_compact:size==WidgetSize.LARGE?R.layout.widget_exam_large:R.layout.widget_exam;
+            RemoteViews v=new RemoteViews(c.getPackageName(),layout);
             v.setOnClickPendingIntent(R.id.card,PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
-            WallpaperTheme.apply(c,v,m.getAppWidgetOptions(id),palette,exam.progress(now));
-            v.setTextViewText(R.id.date,exam.format("dd MMM  ·  h:mm a").toUpperCase(java.util.Locale.ENGLISH)+" IST");
-            if("FINAL".equals(phase)) {
-                v.setViewVisibility(R.id.days,View.GONE); v.setViewVisibility(R.id.clock,View.VISIBLE);
-                v.setTextViewText(R.id.heading,"THE FINAL COUNTDOWN");
-                v.setTextViewText(R.id.unit,"HOURS : MIN : SEC");
+            WallpaperTheme.apply(c,v,options,palette,exam.progress(now));
+            boolean details=size!=WidgetSize.COMPACT;
+            v.setViewVisibility(R.id.heading,details&&settings.showTitle?View.VISIBLE:View.GONE);
+            v.setTextViewText(R.id.heading,settings.title.toUpperCase(java.util.Locale.ENGLISH));
+            v.setViewVisibility(R.id.date,details&&settings.showDate&&exam.configured()?View.VISIBLE:View.GONE);
+            v.setViewVisibility(R.id.progress,details&&settings.showProgress&&exam.configured()?View.VISIBLE:View.GONE);
+            v.setTextViewText(R.id.date,exam.configured()?exam.format("dd MMM · h:mm a z").toUpperCase(java.util.Locale.ENGLISH):"");
+            v.setViewVisibility(R.id.unit,View.GONE);
+            v.setViewVisibility(R.id.days,View.VISIBLE);
+            v.setViewVisibility(R.id.clock,View.GONE);
+            v.setChronometer(R.id.clock,SystemClock.elapsedRealtime(),null,false);
+
+            if(!exam.configured()){
+                v.setTextViewText(R.id.days,"Set timer");
+                v.setViewVisibility(R.id.unit,View.VISIBLE);
+                v.setTextViewText(R.id.unit,"TAP TO EDIT");
+            }else if(remaining==0){
+                v.setTextViewText(R.id.days,"Time!");
+                v.setViewVisibility(R.id.unit,View.VISIBLE);
+                v.setTextViewText(R.id.unit,"COUNTDOWN COMPLETE");
+            }else if(mode==Countdown.DAYS_ONLY){
+                v.setTextViewText(R.id.days,Long.toString(exam.days(now)));
+                v.setViewVisibility(R.id.unit,View.VISIBLE);
+                v.setTextViewText(R.id.unit,"DAYS LEFT");
+            }else {
+                if(mode==Countdown.DAYS_AND_TIME){
+                    long d=exam.fullDays(now);
+                    v.setTextViewText(R.id.days,d+(size==WidgetSize.COMPACT?"d":d==1?" DAY":" DAYS"));
+                }else v.setViewVisibility(R.id.days,View.GONE);
+                v.setViewVisibility(R.id.clock,View.VISIBLE);
+                long part=exam.clockRemaining(mode,now);
                 v.setChronometerCountDown(R.id.clock,true);
-                v.setChronometer(R.id.clock,SystemClock.elapsedRealtime()+remaining,exam.clockFormat(now),true);
-            } else {
-                v.setViewVisibility(R.id.days,View.VISIBLE); v.setViewVisibility(R.id.clock,View.GONE);
-                v.setChronometer(R.id.clock,SystemClock.elapsedRealtime(),null,false);
-                if("DONE".equals(phase)) {
-                    v.setTextViewText(R.id.heading,"BOARD EXAM "+exam.format("yyyy")); v.setTextViewText(R.id.days,"All the best!");
-                    v.setTextViewText(R.id.unit,"YOU'VE GOT THIS");
-                } else {
-                    v.setTextViewText(R.id.heading,"BOARD EXAM "+exam.format("yyyy")); v.setTextViewText(R.id.days,Long.toString(exam.days(now)));
-                    v.setTextViewText(R.id.unit,"DAYS LEFT");
-                }
+                v.setChronometer(R.id.clock,SystemClock.elapsedRealtime()+part,Countdown.clockFormat(part),true);
             }
             m.updateAppWidget(id,v);
         }
-        schedule(c,exam.next(now));
+        schedule(c,exam.next(mode,now));
     }
     static void schedule(Context c,long at) {
         AlarmManager a=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
