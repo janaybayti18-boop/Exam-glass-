@@ -62,10 +62,10 @@ public class ExamWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.heading,settings.title.toUpperCase(java.util.Locale.ENGLISH));
             v.setViewVisibility(R.id.date,details&&settings.showDate&&exam.configured()?View.VISIBLE:View.GONE);
             v.setViewVisibility(R.id.progress,details&&settings.showProgress&&exam.configured()?View.VISIBLE:View.GONE);
-            v.setTextViewText(R.id.date,exam.configured()?exam.format("dd MMM · h:mm a z").toUpperCase(java.util.Locale.ENGLISH):"");
+            v.setTextViewText(R.id.date,exam.configured()?exam.widgetDate().toUpperCase(java.util.Locale.ENGLISH):"");
             v.setViewVisibility(R.id.unit,View.GONE);
             v.setViewVisibility(R.id.days,View.VISIBLE);
-            v.setViewVisibility(R.id.clock,View.GONE);
+            v.setViewVisibility(R.id.clock_panel,View.GONE);
             v.setChronometer(R.id.clock,SystemClock.elapsedRealtime(),null,false);
 
             if(!exam.configured()){
@@ -83,9 +83,11 @@ public class ExamWidget extends AppWidgetProvider {
             }else {
                 if(mode==Countdown.DAYS_AND_TIME){
                     long d=exam.fullDays(now);
-                    v.setTextViewText(R.id.days,d+(size==WidgetSize.COMPACT?"d":d==1?" DAY":" DAYS"));
+                    v.setTextViewText(R.id.days,Long.toString(d));
+                    v.setViewVisibility(R.id.unit,View.VISIBLE);
+                    v.setTextViewText(R.id.unit,"DAYS LEFT");
                 }else v.setViewVisibility(R.id.days,View.GONE);
-                v.setViewVisibility(R.id.clock,View.VISIBLE);
+                v.setViewVisibility(R.id.clock_panel,View.VISIBLE);
                 long part=exam.clockRemaining(mode,now);
                 v.setChronometerCountDown(R.id.clock,true);
                 v.setChronometer(R.id.clock,SystemClock.elapsedRealtime()+part,Countdown.clockFormat(part),true);

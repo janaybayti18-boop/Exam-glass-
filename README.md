@@ -1,6 +1,10 @@
-# ExamGlass v1.4
+# ExamGlass v1.5 — Premium Glass
 
 A native Android home-screen countdown widget that adapts its glass to your wallpaper. Each user chooses their own target date, time and title. No fixed exam date or automatic final-24-hours switch.
+
+## Premium design
+
+The original Premium widget's large numeric days count, separate DAYS LEFT label, inset live timer panel, double glass rim and compact typography are restored. Wallpaper-based tinting, transparency, resizing and all editable countdown settings remain.
 
 ## Make it yours
 
@@ -12,6 +16,6 @@ A native Android home-screen countdown widget that adapts its glass to your wall
 
 ## Download
 
-[Download ExamGlass v1.4 APK](https://github.com/janaybayti18-boop/Exam-glass-/releases/tag/v1.4) or use the ExamGlass-APK artifact from a successful [GitHub Actions build](https://github.com/janaybayti18-boop/Exam-glass-/actions).
+[Download ExamGlass v1.5 APK](https://github.com/janaybayti18-boop/Exam-glass-/releases/tag/v1.5) or use the ExamGlass-APK artifact from a successful [GitHub Actions build](https://github.com/janaybayti18-boop/Exam-glass-/actions).
 
 Install the debug APK. Debug signatures can differ between builds, requiring uninstalling the older version first. Long-press your launcher to add the widget or use Add home-screen widget in ExamGlass. Exact alarm access is recommended for live day rollovers, zero-padding changes, and countdown completion. Launcher and battery restrictions may delay those transitions and wallpaper refreshes. Translucent styling is simulated glass, not wallpaper blur/refraction. Actual rendering, resizing and timing require device testing.

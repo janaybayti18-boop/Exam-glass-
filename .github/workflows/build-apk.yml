@@ -40,7 +40,7 @@ jobs:
           name: ExamGlass-APK
           path: app/build/outputs/apk/debug/app-debug.apk
 
-  publish-v1-4:
+  publish-v1-5:
     if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
@@ -51,14 +51,14 @@ jobs:
         with:
           name: ExamGlass-APK
           path: dist
-      - name: Publish tested v1.4 APK
+      - name: Publish tested v1.5 APK
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          if gh release view v1.4 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "v1.4 already published; leaving it unchanged."
+          if gh release view v1.5 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.5 already published; leaving it unchanged."
             exit 0
           fi
-          mv dist/app-debug.apk dist/ExamGlass-v1.4.apk
-          gh release create v1.4 dist/ExamGlass-v1.4.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ExamGlass 1.4 – Customizable Adaptive Glass" --notes "User-selected timer modes, dates, names and details; resizable compact, regular and large layouts; multi-color adaptive glass. No automatic final-24-hour switch. Debug APK; signing may differ from previous versions."
+          mv dist/app-debug.apk dist/ExamGlass-v1.5.apk
+          gh release create v1.5 dist/ExamGlass-v1.5.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ExamGlass 1.5 – Premium Adaptive Glass" --notes "Restores the original premium days number, separate days label, inset timer panel and double glass rim. Keeps adaptive wallpaper colors, native widget resizing, user-defined target and modes. Debug APK; signing may differ from previous versions."

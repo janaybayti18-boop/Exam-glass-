@@ -20,6 +20,11 @@ final class Countdown {
     }
     boolean configured(){return end>0;}
     String format(String pattern){return local(end).format(DateTimeFormatter.ofPattern(pattern,Locale.ENGLISH));}
+    String widgetDate() {
+        String zone=ZoneId.systemDefault().getId();
+        String abbreviation=("Asia/Kolkata".equals(zone)||"Asia/Calcutta".equals(zone))?"IST":format("z");
+        return format("dd MMM · h:mm a")+" "+abbreviation;
+    }
     long remaining(long now){return configured()?Math.max(0,end-now):0;}
     long days(long now){long r=remaining(now);return (r+DAY-1)/DAY;}
     long fullDays(long now){return remaining(now)/DAY;}
